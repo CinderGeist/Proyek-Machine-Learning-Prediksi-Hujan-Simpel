@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Prediksi Hujan Machine Learning</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px 28px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 8px;
+            font-size: 26px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #555;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            margin-bottom: 4px;
+            color: #333;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #4facfe;
+        }
+
+        button {
+            margin-top: 10px;
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            background: linear-gradient(135deg, #4facfe, #00c6ff);
+            color: white;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: #f4f8ff;
+            text-align: center;
+            display: none;
+        }
+
+        .percent {
+            font-size: 36px;
+            font-weight: bold;
+            margin: 10px 0;
+            color: #007bff;
+        }
+
+        .prediction {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 12px;
+            color: #666;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+        <h1>🌧️ Prediksi Hujan Machine Learning</h1>
+        <div class="subtitle">Masukkan data cuaca rata-rata hari ini</div>
+
+        <div class="form-group">
+            <label> Temperature Avg (F)</label>
+            <input id="temp" type="number" step="any" placeholder="Contoh: 78">
+        </div>
+
+        <div class="form-group">
+            <label> Dew Point Avg (F)</label>
+            <input id="dew" type="number" step="any" placeholder="Contoh: 65">
+        </div>
+
+        <div class="form-group">
+            <label> Humidity Avg (%)</label>
+            <input id="humidity" type="number" step="any" placeholder="Contoh: 80">
+        </div>
+
+        <div class="form-group">
+            <label> Visibility Avg (Miles)</label>
+            <input id="visibility" type="number" step="any" placeholder="Contoh: 9">
+        </div>
+
+        <div class="form-group">
+            <label> Wind Avg (MPH)</label>
+            <input id="wind" type="number" step="any" placeholder="Contoh: 5">
+        </div>
+
+        <button onclick="predict()"> Prediksi Sekarang</button>
+
+        <div class="result" id="resultBox">
+            <div>Kemungkinan hujan:</div>
+            <div class="percent" id="percentText">--%</div>
+            <div class="prediction" id="predictionText">--</div>
+        </div>
+
+        <div class="footer">
+            Sistem Prediksi Hujan Berbasis Machine Learning
+        </div>
+    </div>
+</div>
+
+<script>
+async function predict() {
+    const temp = document.getElementById("temp").value;
+    const dew = document.getElementById("dew").value;
+    const humidity = document.getElementById("humidity").value;
+    const visibility = document.getElementById("visibility").value;
+    const wind = document.getElementById("wind").value;
+
+    if (!temp || !dew || !humidity || !visibility || !wind) {
+        alert(" Semua field harus diisi!");
+        return;
+    }
+
+    const params = new URLSearchParams({
+        temp: temp,
+        dew: dew,
+        humidity: humidity,
+        visibility: visibility,
+        wind: wind
+    });
+
+    document.getElementById("percentText").innerText = "...";
+    document.getElementById("predictionText").innerText = "Menghitung...";
+    document.getElementById("resultBox").style.display = "block";
+
+    const response = await fetch("http://127.0.0.1:8000/predict?" + params, {
+        method: "POST"
+    });
+
+    const data = await response.json();
+
+    document.getElementById("percentText").innerText = data.kemungkinan_hujan + "%";
+    document.getElementById("predictionText").innerText = "Prediksi: " + data.prediksi;
+}
+</script>
+
+</body>
+</html>
